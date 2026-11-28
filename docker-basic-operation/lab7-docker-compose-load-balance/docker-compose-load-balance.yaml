@@ -1,10 +1,11 @@
-version: '3'
+version: "3"
 services:
   web:
     build:
       context: web
       dockerfile: Dockerfile
     ports:
+      # Phía Nginx ném vào port 80 (hoac bất kỳ port nào)-> port container là 3000.
       - 3000
     environment:
       - NODE_ENV=development
@@ -15,14 +16,19 @@ services:
     networks:
       - mynetwork
   nginx:
+    # Docker sẽ sử dụng image Nginx có sẵn từ Docker Hub để tạo container.
     image: nginx
-    restart: 'always'
+    restart: "always"
     ports:
+      # request call http://localhost:8080 ->request call 8080 -> Nginx sau đó chuyen vào port 80 Nginx bên trong container.
+      # 80 có nghĩa là tất cả request từ Nginx sẽ được chuyển vào port 80 bên trong container.
       - 8080:80
     volumes:
+      # Mount file cấu hình Nginx từ host vào container.
+      # ( File nginx.conf ngay trong folder này)-> cpoy vào /etc/nginx/nginx.conf trong container.
       - ./nginx.conf:/etc/nginx/nginx.conf
     depends_on:
-      - web    
+      - web
     networks:
       - mynetwork
   cache:
@@ -42,5 +48,5 @@ volumes:
   db:
 networks:
   mynetwork:
+    # Tạo mạng riêng cho các service để chúng có thể giao tiếp với nhau.
     driver: bridge
-
